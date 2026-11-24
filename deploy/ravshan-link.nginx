@@ -1,0 +1,32 @@
+# This file must be included in nginx's http context (e.g. sites-enabled).
+limit_req_zone $binary_remote_addr zone=ravshan_login:1m rate=5r/m;
+server {
+    listen 80;
+    server_name go.ravshan.tv;
+    location ^~ /.well-known/acme-challenge/ { root /var/www/ravshan-link-acme; }
+    location / { return 301 https://go.ravshan.tv$request_uri; }
+}
+server {
+    listen 443 ssl;
+    server_name go.ravshan.tv;
+    ssl_certificate /etc/letsencrypt/live/go.ravshan.tv/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/go.ravshan.tv/privkey.pem;
+    client_max_body_size 16k;
+    access_log off;
+    location = /login {
+        limit_req zone=ravshan_login burst=5 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8765;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+    location / {
+        proxy_pass http://127.0.0.1:8765;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}

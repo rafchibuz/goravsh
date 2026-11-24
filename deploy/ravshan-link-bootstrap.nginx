@@ -1,0 +1,7 @@
+# Temporary HTTP-only ACME virtual host. No application/login access.
+server {
+    listen 80;
+    server_name go.ravshan.tv;
+    location ^~ /.well-known/acme-challenge/ { root /var/www/ravshan-link-acme; }
+    location / { return 503; }
+}

@@ -1,0 +1,23 @@
+[Unit]
+Description=Ravshan Link shortener
+After=network.target
+
+[Service]
+Type=simple
+User=ravshanlink
+Group=ravshanlink
+WorkingDirectory=/opt/ravshan-link
+EnvironmentFile=/opt/ravshan-link/.env
+ExecStart=/opt/ravshan-link/.venv/bin/uvicorn app:app --host 127.0.0.1 --port 8765 --workers 1 --no-access-log
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/ravshan-link/data
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
