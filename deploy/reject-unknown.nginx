@@ -1,0 +1,17 @@
+# Include ONCE in http, after checking existing address:port defaults.
+# Keep only listeners already used on this machine. Requires Nginx >= 1.19.4.
+server {
+    listen 80 default_server;
+    # listen [::]:80 default_server;
+    server_name "";
+    return 444;
+}
+server {
+    listen 443 ssl default_server;
+    # listen [::]:443 ssl default_server;
+    server_name "";
+    ssl_reject_handshake on;
+    error_page 497 = @drop_plaintext;
+    location @drop_plaintext { return 444; }
+    return 444;
+}

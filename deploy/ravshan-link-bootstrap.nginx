@@ -2,6 +2,8 @@
 server {
     listen 80;
     server_name go.ravshan.tv;
+    if ($host != go.ravshan.tv) { return 444; }
+    if ($http_host !~* "^go[.]ravshan[.]tv[.]?(:[0-9]+)?$") { return 444; }
     location ^~ /.well-known/acme-challenge/ { root /var/www/ravshan-link-acme; }
     location / { return 503; }
 }

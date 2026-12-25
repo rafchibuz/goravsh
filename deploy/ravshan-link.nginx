@@ -3,12 +3,17 @@ limit_req_zone $binary_remote_addr zone=ravshan_login:1m rate=5r/m;
 server {
     listen 80;
     server_name go.ravshan.tv;
+    if ($host != go.ravshan.tv) { return 444; }
+    if ($http_host !~* "^go[.]ravshan[.]tv[.]?(:[0-9]+)?$") { return 444; }
     location ^~ /.well-known/acme-challenge/ { root /var/www/ravshan-link-acme; }
     location / { return 301 https://go.ravshan.tv$request_uri; }
 }
 server {
     listen 443 ssl;
     server_name go.ravshan.tv;
+    if ($ssl_server_name !~* "^go[.]ravshan[.]tv[.]?$") { return 444; }
+    if ($host != go.ravshan.tv) { return 444; }
+    if ($http_host !~* "^go[.]ravshan[.]tv[.]?(:[0-9]+)?$") { return 444; }
     ssl_certificate /etc/letsencrypt/live/go.ravshan.tv/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/go.ravshan.tv/privkey.pem;
     client_max_body_size 16k;
